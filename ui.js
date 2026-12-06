@@ -41,7 +41,10 @@ function draw(){
  $('#overview-activity').innerHTML=evts(s.events.slice(0,5));
  const runner=(kind,title,caption)=>{const b=s.backlog||[];const c=n=>b.find(x=>x.kind===kind&&x.state===n)?.n||0;
  return '<article class="box"><h2>'+title+'</h2><p>'+caption+'</p><p><b>'+e(c('running'))+'</b> running · '+e(c('queued'))+' queued · '+e(c('failed'))+' failed</p></article>';};
- $('#agentcards').innerHTML=runner('discover','Scout Discovery','Finds and deduplicates public kitchen listings.')+runner('verify','Verification Worker','Checks evidence. Owner approval is needed for Sales.');
+ const cs=s.scout||{}, mode={scanning:'Scanning now',queued:'Next scan queued',daily_limit:'Daily request limit reached',source_backoff:'Source retry pending',coverage_complete:'Available source pages checked',paused:'Paused',ready:'Ready to scan'}[cs.state]||'Checking scanner';
+ const label=mode+(cs.activeSource?' · '+cs.activeSource:'')+(Number.isInteger(cs.nextOffset)&&(cs.state==='scanning'||cs.state==='queued')?' · page '+(1+Math.floor(cs.nextOffset/50)):'');
+ const next=cs.nextAt?' Next eligible check: '+time(cs.nextAt)+'.':'';
+ $('#agentcards').innerHTML=runner('discover','Scout Discovery',e(label)+'. '+e(next)+' '+e(cs.attemptsToday??0)+' of '+e(cs.dailyLimit??180)+' page requests today.')+runner('verify','Verification Worker','Checks evidence. Owner approval is needed for Sales.');
  $('#agent-log-title').textContent=r.sub==='verification'?'Verification activity':r.sub==='scout'?'Scout activity':'Live worker activity';
  $('#agent-log').innerHTML=evts((r.sub==='verification'?s.verificationEvents:r.sub==='scout'?s.scoutEvents:s.events).slice(0,8));
  $('#audit-log').innerHTML='<p><b>Connected:</b> Outlet Sutra’s Cloudflare worker, queues and database. <b>Not connected:</b> outreach, onboarding and payouts.</p>'+evts(s.events);
